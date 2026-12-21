@@ -351,6 +351,14 @@ VIN проходить перевірку Zod, але такий автомоб�
 
 ![Playwright](docs/screenshots/lab8/25_playwright_e2e.png)
 
+## Docker і CI
+
+`Dockerfile` збирає застосунок через pnpm і віддає `dist` через nginx, адреса API
+передається аргументом `VITE_API_BASE_URL`. Workflow `.github/workflows/ci.yml` запускає
+лінтер, `tsc`, тести Vitest і збірку, а для тегів `v*` публікує образ у GitHub
+Container Registry. Запуск усього стеку описано в
+[avtoservice-deploy](https://github.com/GITHUB_USER/avtoservice-deploy).
+
 ## Проблеми, які трапились
 
 1. Правило `camelcase` з конфігурації ESLint бойлерплейта не пропускало поля з API
