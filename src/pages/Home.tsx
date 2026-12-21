@@ -1,27 +1,17 @@
-import { useTranslation } from "react-i18next";
+import { Link } from "@tanstack/react-router";
 import type { FunctionComponent } from "../common/types";
 
-export const Home = (): FunctionComponent => {
-	const [t, i18n] = useTranslation();
-
-	const onTranslateButtonClick = async (): Promise<void> => {
-		if (i18n.resolvedLanguage === "en") {
-			await i18n.changeLanguage("es");
-		} else {
-			await i18n.changeLanguage("en");
-		}
-	};
-
-	return (
-		<div className="bg-blue-300 font-bold w-screen h-screen flex flex-col justify-center items-center">
-			<p className="text-white text-6xl">{t("home.greeting")}</p>
-			<button
-				className="hover:cursor-pointer"
-				type="submit"
-				onClick={onTranslateButtonClick}
-			>
-				translate
-			</button>
+export const Home = (): FunctionComponent => (
+	<div className="rounded bg-white p-8 shadow">
+		<h1 className="mb-2 text-3xl font-bold text-slate-800">Автосервіс</h1>
+		<p className="mb-6 text-slate-600">
+			Облік клієнтів, автомобілів, послуг і замовлень. Дані беруться з
+			avtoservice-api.
+		</p>
+		<div className="flex gap-4">
+			<Link className="text-blue-600 underline" to="/clients">
+				Клієнти
+			</Link>
 		</div>
-	);
-};
+	</div>
+);

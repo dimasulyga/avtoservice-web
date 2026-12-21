@@ -33,7 +33,8 @@ const baseESLintConfig = {
     "no-unused-private-class-members": "error",
     "no-use-before-define": "error",
     "require-atomic-updates": "error",
-    "camelcase": "error",
+    // поля API в snake_case (last_name, plate_number), тому властивості не перевіряємо
+    "camelcase": ["error", { properties: "never", ignoreDestructuring: true }],
   }
 }
 
