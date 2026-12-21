@@ -1,0 +1,27 @@
+{
+	// Debugging the app in Chrome from VS Code:
+	// 1) start the dev server in a terminal: pnpm dev
+	// 2) Run and Debug (Ctrl+Shift+D) → "Debug in Chrome" → F5
+	// Breakpoints set in .ts/.tsx files under src/ are hit in the browser.
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "chrome",
+			"request": "launch",
+			"name": "Debug in Chrome",
+			"url": "http://localhost:5173",
+			"webRoot": "${workspaceFolder}"
+		},
+		{
+			"type": "node",
+			"request": "launch",
+			"name": "Debug unit tests (Vitest)",
+			"autoAttachChildProcesses": true,
+			"program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+			"args": ["run", "src/"],
+			"smartStep": true,
+			"console": "integratedTerminal",
+			"skipFiles": ["<node_internals>/**"]
+		}
+	]
+}
