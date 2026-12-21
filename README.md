@@ -1,482 +1,379 @@
-# SE Frontend Boilerplate
+# Avtoservice Web
 
-Шаблон фронтенду для курсу «Конструювання програмного забезпечення»: React 19, TypeScript, Vite, TanStack Router і Query, Zustand, React Hook Form + Zod, Tailwind CSS. Це форк [vite-react-boilerplate](https://github.com/RicardoValdovinos/vite-react-boilerplate) з виправленими помилками (перелік — у кінці інструкції). Пара до нього — бекенд [se-backend-boilerplate](https://github.com/University-of-Intelligent-Technologies/se-backend-boilerplate).
+Лабораторна робота № 8 з дисципліни «Конструювання програмного забезпечення»
+(full-stack застосунок, частина 2: користувацький інтерфейс).
+Виконав студент групи ІПЗ-3.01 Сулига Дмитро.
 
-Нижче — інструкція українською; після лінії — оригінальний README англійською.
+Фронтенд для [avtoservice-api](https://github.com/GITHUB_USER/avtoservice-api) з
+лабораторних № 5 і № 6. Через інтерфейс можна вести клієнтів, їхні автомобілі,
+прейскурант послуг, працівників і замовлення-наряди з переліком робіт.
 
-## 1. Що встановити
+Проєкт створено на основі
+[se-frontend-boilerplate](https://github.com/University-of-Intelligent-Technologies/se-frontend-boilerplate)
+(Vite, React 19, TypeScript, Tailwind CSS 4, TanStack Router і Query, React Hook Form,
+Zod, Zustand, Vitest, Playwright). До бойлерплейта додано Axios.
 
-| Інструмент | Windows | macOS / Linux |
-|---|---|---|
-| **Git** | [Git for Windows](https://git-scm.com/download/win), налаштування за замовчуванням | macOS: `xcode-select --install` або `brew install git`; Linux: пакет `git` |
-| **Node.js 24 LTS** (мінімум 22.13) | інсталятор з [nodejs.org](https://nodejs.org) | інсталятор з [nodejs.org](https://nodejs.org) або [nvm](https://github.com/nvm-sh/nvm): `nvm install 24` |
-| **pnpm 10** | у новому терміналі: `npm install -g pnpm@10` | те саме: `npm install -g pnpm@10` |
+## Запуск
 
-Перевірка в **новому** терміналі: `git --version`, `node -v` (v22.13 або новіше), `pnpm -v` (10.x).
-
-Редактор — WebStorm (безкоштовний для студентів) або VS Code.
-
-## 2. Клонування
-
-```bash
-git clone https://github.com/University-of-Intelligent-Technologies/se-frontend-boilerplate.git
-cd se-frontend-boilerplate
-```
-
-Саме клонуйте, а не завантажуйте ZIP: без теки `.git` не встановляться git-хуки (див. розділ 8).
-
-## 3. Запуск
+Спочатку треба запустити бекенд (див. README avtoservice-api), він має працювати на
+`http://localhost:4000/v1`. Далі:
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev          # http://localhost:5173
 ```
 
-Відкрийте <http://localhost:5173>. Має з'явитися синя сторінка «Hello, world!»; кнопка `translate` перемикає текст на «¡Hola, Mundo!». Унизу ліворуч — кнопка devtools TanStack Router, праворуч — TanStack Query: вони є лише в режимі розробки.
+Змінні оточення лежать у `.env`:
 
-Зупинити сервер — `Ctrl+C` у терміналі. Після `git pull` спершу знову виконайте `pnpm install`: могли змінитися залежності.
+```env
+VITE_API_BASE_URL="http://localhost:4000/v1"
+VITE_API_AUTH_TOKEN=""
+```
 
-Де що лежить: сторінки — `src/pages`, маршрути — `src/routes` (за назвою файлу, див. лекцію «Маршрутизація у SPA»; `src/routeTree.gen.ts` генерується сам, руками не редагується), переклади — `src/assets/locales`.
+`VITE_API_AUTH_TOKEN` можна залишити порожнім, бо в застосунку є сторінка входу.
+Якщо вписати туди токен (наприклад у `.env.local`), сторінки працюватимуть і без
+входу, це зручно під час розробки. Для входу підходять тестові користувачі з
+сидів бекенда (`admin@admin.com`, пароль `pass1`).
 
-## 4. Дебаг
+Інші команди:
 
-**У браузері.** `F12` → вкладка **Sources** → `Ctrl+P` → `Home.tsx` → клікніть номер рядка в `onTranslateButtonClick`, щоб поставити брейкпоінт → натисніть `translate`: виконання зупиниться, ліворуч видно значення змінних. Дев-сервер віддає source maps, тож ви бачите свій TypeScript, а не зібраний код. Для дерева компонентів, props і стану встановіть розширення [React Developer Tools](https://react.dev/learn/react-developer-tools).
+```bash
+pnpm lint src         # ESLint
+pnpm build            # tsc і збірка в dist/
+pnpm test:unit        # Vitest, тести Zod-схем
+pnpm test:e2e         # Playwright, потрібні запущені бекенд і pnpm dev
+```
 
-**WebStorm.** Запустіть `pnpm dev`, далі *Run → Edit Configurations → + → JavaScript Debug*, URL `http://localhost:5173` → *Debug*. Брейкпоінти ставте прямо у файлах `src/*.tsx`.
+## Що зроблено
 
-**VS Code.** Запустіть `pnpm dev`, далі *Run and Debug* (`Ctrl+Shift+D`) → **Debug in Chrome** → `F5`. Конфігурація вже є в `.vscode/launch.json`; там же **Debug unit tests (Vitest)**.
+| Сторінка | Маршрут | Що вміє |
+|---|---|---|
+| Вхід | `/login` | форма email і пароль, токен зберігається в Zustand, після входу повертає на сторінку, з якої перекинуло |
+| Головна | `/` | посилання на розділи |
+| Замовлення | `/orders` | список з фільтром за статусом (`?status=...` у URL), сума кожного замовлення і загальна сума, видалення |
+| Нове замовлення | `/orders/new` | вибір автомобіля і приймальника, дата візиту, пробіг, скарга |
+| Замовлення № N | `/orders/$orderId` | зміна статусу, дати, приймальника, пробігу; таблиця робіт з механіками; додавання і видалення послуг; підсумок до сплати |
+| Клієнти | `/clients`, `/clients/new`, `/clients/$clientId` | список з номерами авто клієнта, створення, редагування, видалення |
+| Автомобілі | `/cars`, `/cars/new`, `/cars/$carId` | список з власником, форма з вибором власника, історія замовлень на сторінці авто |
+| Послуги | `/services`, `/services/new`, `/services/$serviceId` | фільтр за категорією, ціна і нормогодини |
+| Працівники | `/employees`, `/employees/new`, `/employees/$employeeId` | посада, телефон, дата прийому |
 
-## 5. З'єднання з бекендом
+Без токена будь-яка сторінка перекидає на `/login`. Під час завантаження даних
+показується індикатор, помилки сервера виводяться над формою, а помилки окремих
+полів (з `errorsValidation` бекенда) показуються під відповідними полями.
 
-Адреса API задана в `.env`: `VITE_API_URL="http://localhost:4000"` — це [se-backend-boilerplate](https://github.com/University-of-Intelligent-Technologies/se-backend-boilerplate), його маршрути починаються з `/v1`. Щоб змінити адресу лише у себе, створіть поруч файл `.env.local` з рядком `VITE_API_URL=...` (він у `.gitignore`) і перезапустіть `pnpm dev`.
+## Структура
 
-Вхід і запит із токеном:
+```
+src/
+  common/api.ts            екземпляр Axios та інтерсептори
+  common/forms.ts          перенесення помилок сервера в поля форми
+  components/layout/       шапка з навігацією і кнопкою виходу
+  components/ui/           Loader, ErrorMessage, FormField, PageHeader
+  features/<сутність>/
+    types.ts               типи відповіді API
+    schema.ts              Zod-схема форми
+    api.ts                 хуки TanStack Query
+    <Сутність>Form.tsx     форма на React Hook Form
+    ...Page.tsx            сторінки списку, створення і редагування
+  features/auth/           сторінка входу
+  routes/                  файлові маршрути TanStack Router
+  store/auth.ts            Zustand-стор з токеном
+e2e/auth.spec.ts           тести Playwright
+```
+
+У файлах маршрутів лежить тільки `createFileRoute`, а самі сторінки знаходяться в
+`features`. Так зручніше, і ESLint не свариться на `react-refresh/only-export-components`.
+
+## Основні частини коду
+
+### Axios
+
+Один екземпляр на весь застосунок. Перед кожним запитом підставляється токен, після
+відповіді береться оновлений токен із заголовка `token` (бекенд з бойлерплейта
+видає новий токен на кожен запит), а помилки приводяться до класу `ApiError`.
 
 ```ts
-const api = import.meta.env.VITE_API_URL;
-
-const login = await fetch(`${api}/v1/auth/login`, {
-	method: "POST",
+export const api = axios.create({
+	baseURL: import.meta.env.VITE_API_BASE_URL,
 	headers: { "Content-Type": "application/json" },
-	body: JSON.stringify({ email: "admin@admin.com", password: "pass1" }), // користувач із сидів бекенду
+	timeout: 10_000,
 });
-// у шаблоні ts-reset: json() повертає unknown, тож тип відповіді вказуємо явно
-const { data: token } = (await login.json()) as { data: string }; // "Bearer eyJ..."
 
-const users = await fetch(`${api}/v1/users`, { headers: { Authorization: token } });
-const freshToken = users.headers.get("token"); // бекенд оновлює токен у кожній відповіді
+api.interceptors.request.use((config) => {
+	const token = getToken();
+	if (token) {
+		config.headers.Authorization = token;
+	}
+	return config;
+});
+
+api.interceptors.response.use(
+	(response) => {
+		const newToken = response.headers["token"] as string | undefined;
+		if (newToken && useAuthStore.getState().token) {
+			useAuthStore.getState().setToken(newToken);
+		}
+		return response;
+	},
+	(error: AxiosError<ErrorBody>) => {
+		if (error.response?.status === 401 && useAuthStore.getState().token) {
+			useAuthStore.getState().logout();
+		}
+		// ... далі збираються errorsValidation у fieldErrors і текст помилки
+	}
+);
 ```
 
-Бекенд дозволяє запити з інших адрес (CORS) і відкриває браузеру заголовок `token`. Якщо в консолі `Failed to fetch` чи `ERR_CONNECTION_REFUSED` — бекенд не запущено або він на іншому порту.
+### TanStack Query
 
-## 6. Збірка й Docker
+Для кожної сутності є свої хуки в `features/<сутність>/api.ts`. Ключ запиту містить
+фільтр, тому при зміні статусу дані підтягуються заново, а після мутацій кеш
+інвалідовується.
 
-```bash
-pnpm build      # перевірка типів + production-збірка в dist/
-pnpm preview    # запустити збірку: http://localhost:4173
+```ts
+export const useOrders = (status?: string): UseQueryResult<Array<Order>> =>
+	useQuery({
+		queryKey: ["orders", { status }],
+		queryFn: async () => {
+			const response = await api.get<ApiResponse<Array<Order>>>("/orders", {
+				params: status ? { status } : {},
+			});
+			return response.data.data;
+		},
+	});
+
+export const useAddOrderService = (orderId: number) => {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (values: OrderItemValues) => {
+			const response = await api.post(`/orders/${orderId}/services`, {
+				service_id: Number(values.service_id),
+				mechanic_id: toId(values.mechanic_id),
+				quantity: Number(values.quantity),
+			});
+			return response.data.data;
+		},
+		onSuccess: () => refresh(queryClient),
+	});
+};
 ```
 
-Docker-образ (nginx) пакує вже зібрану теку `dist/`, тож спершу `pnpm build`:
+### TanStack Router
 
-```bash
-pnpm build
-docker build -t se-frontend .
-docker run --rm -p 8080:80 se-frontend   # http://localhost:8080
+Маршрути файлові, `routeTree.gen.ts` генерує плагін Vite. Фільтр статусу зберігається
+в search-параметрах і перевіряється Zod, тому посилання на відфільтрований список
+можна скопіювати.
+
+```ts
+const searchSchema = z.object({
+	status: z.enum(ORDER_STATUSES).optional().catch(undefined),
+});
+
+export const Route = createFileRoute("/orders/")({
+	validateSearch: (search) => searchSchema.parse(search),
+	component: OrdersListPage,
+});
 ```
 
-Будь-яка адреса застосунку (наприклад, `/tasks/1` після оновлення сторінки) віддає `index.html`, і далі сторінку малює роутер.
-
-## 7. Тести
-
-- `pnpm test:unit` — unit-тести (Vitest + Testing Library); приклад — `src/pages/Home.test.tsx`.
-- `pnpm test:e2e` — e2e-тести (Playwright); перед першим запуском — `pnpm exec playwright install`. Приклад у `e2e/` відкриває playwright.dev, тож потрібен інтернет.
-- `pnpm test` — обидва набори.
-
-## 8. Коміти
-
-Під час `pnpm install` вмикаються git-хуки (Husky): кожне повідомлення коміту перевіряє commitlint за форматом [Conventional Commits](https://www.conventionalcommits.org) — `тип: опис`:
-
-```bash
-git commit -m "feat: add the tasks page"
-git commit -m "fix: show an error when login fails"
+```ts
+const { status } = useSearch({ from: "/orders/" });
+const navigate = useNavigate({ from: "/orders/" });
+// ...
+void navigate({ search: { status: value } });
 ```
 
-Типи: `feat` (нова можливість), `fix` (виправлення), `docs`, `style`, `refactor`, `test`, `chore`. Повідомлення без типу (`git commit -m "update"`) буде відхилено з помилками `subject may not be empty` / `type may not be empty`. Якщо не хочете згадувати формат — `git add .`, потім `pnpm commitizen`: майстер сам запитає тип і опис.
+### Форми: React Hook Form і Zod
 
-## 9. Корисні команди
+Правила в схемах повторюють валідацію бекенда (лабораторна № 6), тому більшість
+помилок видно ще до відправки. Те, що можна перевірити тільки на сервері (наприклад,
+що такий VIN уже є), приходить у `errorsValidation` і через `applyServerErrors`
+потрапляє під потрібне поле.
 
-| Команда | Що робить |
-|---|---|
-| `pnpm dev` | дев-сервер з гарячим перезавантаженням |
-| `pnpm build` / `pnpm preview` | production-збірка / її запуск |
-| `pnpm lint` / `pnpm lint:fix` | ESLint / з автовиправленням |
-| `pnpm format` | Prettier для `src/` |
-| `pnpm test:unit` | unit-тести |
-| `pnpm commitizen` | майстер повідомлення коміту |
-
-## 10. Типові проблеми
-
-- **`pnpm`, `node` або `git` не знайдено** — закрийте й знову відкрийте термінал (і WebStorm/VS Code) після встановлення.
-- **Windows PowerShell: `pnpm.ps1 cannot be loaded because running scripts is disabled`** (або те саме з `npm.ps1`) — один раз виконайте `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` і відкрийте термінал заново. Або працюйте в Git Bash чи терміналі WebStorm.
-- **`WARN Unsupported engine: wanted: {"node":">=22.13"}`** — стара версія Node: встановіть Node 24 LTS, відкрийте новий термінал, перевірте `node -v`, потім знову `pnpm install`.
-- **`Error: Port 5173 is already in use`** — уже запущено інший `pnpm dev` (можливо, в іншому вікні); закрийте його або запустіть `pnpm dev --port 5174`.
-- **Коміт відхилено (`husky - commit-msg script failed`)** — повідомлення не у форматі `тип: опис`, див. розділ 8.
-- **Запити до API падають** — запущено бекенд? Збігається порт у `VITE_API_URL`? Після зміни `.env`/`.env.local` перезапустіть `pnpm dev`.
-
-## 11. Чим цей форк відрізняється від оригіналу
-
-- виправлено імпорти після перейменування `utils.ts` → `utilities.ts` (без цього `pnpm dev` падав);
-- переклади вантажаться за абсолютною адресою й не ламаються на вкладених маршрутах (`/tasks/1`); запитуються лише мови, для яких є файли (без помилок у консолі для `uk`);
-- `.gitattributes`: на Windows файли отримують LF, і git-хуки не ламаються через CRLF;
-- прибрано інтерактивний майстер commitizen із git-хука (на Windows блокував коміти); commitlint лишився;
-- nginx у Docker-образі віддає `index.html` для адрес застосунку і 404 для відсутніх файлів збірки;
-- плагін TanStack Router стоїть перед `react()`; `routeTree.gen.ts` збережено у форматі генератора, тож він не «змінюється» після першого запуску;
-- типи `.env` відповідають самому `.env`; додано `VITE_API_URL` для бекенду курсу;
-- ESLint: увімкнено всі рекомендовані правила доступності (jsx-a11y); прибрано невикористаний `tailwind.config.js`;
-- виправлено налаштування Vitest і додано приклад unit-тесту; конфігурації дебагу для VS Code;
-- зафіксовано версії Node (`engines`, `.nvmrc`) і pnpm (`packageManager`).
-
----
-
-# Vite React Boilerplate
-
-![](/public/vite-react-boilerplate.png)
-
-Everything you need to kick off your next Vite + React web app!
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Requirements](#requirements)
-- [Getting Started](#getting-started)
-- [Important Note](#important-note)
-- [Testing](#testing)
-- [Preparing for Deployment](#preparing-for-deployment)
-- [DevTools](#devtools)
-- [Installed Packages](#installed-packages)
-
-## Overview
-
-Built with type safety, scalability, and developer experience in mind. A batteries included Vite + React template.
-
-- [pnpm](https://pnpm.io) - A strict and efficient alternative to npm with up to 3x faster performance
-- [TypeScript](https://www.typescriptlang.org) - A typed superset of JavaScript designed with large scale applications in mind
-- [ESLint](https://eslint.org) - Static code analysis to help find problems within a codebase
-- [Prettier](https://prettier.io) - An opinionated code formatter
-- [Vite](https://vitejs.dev) - Feature rich and highly optimized frontend tooling with TypeScript support out of the box
-- [React](https://react.dev) - A modern front-end JavaScript library for building user interfaces based on components
-- [Tailwind CSS](https://tailwindcss.com) - A utility-first CSS framework packed with classes to build any web design imaginable
-- [Storybook](https://storybook.js.org) - A frontend workshop for building UI components and pages in isolation
-- [TanStack Router](https://tanstack.com/router/v1) - Fully typesafe, modern and scalable routing for React applications
-- [TanStack Query](https://tanstack.com/query/latest) - Declarative, always-up-to-date auto-managed queries and mutations
-- [TanStack Table](https://tanstack.com/table/v8) - Headless UI for building powerful tables & datagrids
-- [Zustand](https://zustand-demo.pmnd.rs) - An unopinionated, small, fast and scalable bearbones state-management solution
-- [React Hook Form](https://react-hook-form.com) - Performant, flexible and extensible forms with easy-to-use validation
-- [Zod](https://zod.dev) - TypeScript-first schema validation with static type inference
-- [React Testing Library](https://testing-library.com) - A very light-weight, best practice first, solution for testing React components
-- [Vitest](https://vitest.dev) - A blazing fast unit test framework powered by Vite
-- [Playwright](https://playwright.dev) - Enables reliable end-to-end testing for modern web apps
-- [Nivo](https://nivo.rocks) - A rich set of data visualization components, built on top of D3 and React
-- [react-i18next](https://react.i18next.com/) - A powerful internationalization framework for React/React Native based on i18next
-- [Faker](https://fakerjs.dev/) - Generate massive amounts of fake (but realistic) data for testing and development
-- [Dayjs](https://day.js.org/en/) - A minimalist JavaScript library that parses, validates, manipulates, and displays dates and times for modern browsers
-- [Husky](https://github.com/typicode/husky#readme) + [Commitizen](https://github.com/commitizen/cz-cli#readme) + [Commitlint](https://github.com/conventional-changelog/commitlint#readme) - Git hooks and commit linting to ensure use of descriptive and practical commit messages
-- [ts-reset](https://github.com/total-typescript/ts-reset#readme) - Improvements for TypeScripts built-in typings for use in applications
-- [Docker](https://www.docker.com) - Containerization tool for deploying your vite-react-boilerplate app
-
-A more detailed list of the included packages can be found in the [Installed Packages](#installed-packages) section. Packages not shown above include Devtools, ui helper libraries, and eslint plugins/configs.
-
-## Requirements
-
-- [NodeJS 22.13+](https://nodejs.org/en) (24 LTS recommended, see `.nvmrc`)
-- [pnpm](https://pnpm.io) (or equivalent)
-
-If you'd like to use the included Dockerfile then [Docker](https://www.docker.com) is required as well:
-
-## Getting Started
-
-Getting started is a simple as cloning the repository
-
-```
-git clone git@github.com:RicardoValdovinos/vite-react-boilerplate.git
+```ts
+export const orderSchema = z.object({
+	car_id: z.string().min(1, "Оберіть автомобіль"),
+	receptionist_id: z.string(),
+	planned_date: z
+		.string()
+		.min(1, "Вкажіть дату")
+		.refine((value) => value >= today(), "Дата не може бути в минулому"),
+	mileage,
+	complaint,
+});
 ```
 
-Changing into the new directory
-
-```
-cd vite-react-boilerplate
-```
-
-Removing the .git folder (and any additional files, folders or dependencies you may not need)
-
-```
-rm -rf .git
-```
-
-Installing dependencies
-
-```
-pnpm install
+```ts
+export const applyServerErrors = <T extends FieldValues>(
+	error: unknown,
+	setError: UseFormSetError<T>
+): void => {
+	if (error instanceof ApiError) {
+		for (const [field, message] of Object.entries(error.fieldErrors)) {
+			setError(field as Path<T>, { type: "server", message });
+		}
+	}
+};
 ```
 
-And running the setup script (initializes git repository and husky and installs playwright)
+### Вхід і Zustand
 
-```
-pnpm run setup
-```
+Токен і email лежать у сторі з `persist`, тому після перезавантаження сторінки вхід
+не злітає. Перевірка доступу зроблена в `beforeLoad` кореневого маршруту.
 
-Congrats! You're ready to starting working on that new project!
-
-If you'd rather run the commands above in one go, check out the command below:
-
-```
-git clone git@github.com:RicardoValdovinos/vite-react-boilerplate.git &&\
-cd vite-react-boilerplate &&\
-rm -rf .git &&\
-pnpm install &&\
-pnpm run setup
-```
-
-**Note**: This project comes with two git hooks added by [husky](https://typicode.github.io/husky/). A prepare-commit-msg hook to run the [Commitizen](https://github.com/commitizen/cz-cli#readme) cli for those nice commit messages and a commit-msg hook to run [Commitlint](https://commitlint.js.org/#/) on the message itself. Commitlint will ensure the commit message follows the [Conventional Commits specification](https://www.conventionalcommits.org/en/v1.0.0/) (it will if you used commitizen).
-
-If you wish to remove any hooks, simply delete the corresponding file in the .husky directory.
-
-## Important Note
-
-1. This boilerplate project does not include a demo. At most, a few utilities (types, devtools, initial home page routes) are included. There is no glue to get in your way when trying to modify the template.
-
-2. Due to empty directories not being included in git commits, placeholder README files have been added to these empty directories. These README files contain simple descriptions about how the different directories in the accompanying folder structure may be used. As an example check out the [recommended component organizational structure](src/components/README.md) as well as the [recommended folder structure](src/features/README.md).
-
-3. [Faker](https://fakerjs.dev/) is included to encourage more isolated testing and allow for rapid development of demos and MVPs. However, please make note that, [due to a bug](https://github.com/faker-js/faker/issues/1791), importing Faker from the main package (without a locale) will result in the entire Faker lib being imported causing bundle sizes to increase up to 2+ MB. Instead prefer [localized imports](https://fakerjs.dev/guide/localization.html#individual-localized-packages) as shown below.
-
-   ```
-   // import { faker } from '@faker-js/faker';
-   import { faker } from '@faker-js/faker/locale/en'; // prefer localization when possible
-   ```
-
-   The imported lib will instead be around 600 KB. Nonetheless, Faker should **NOT** be used in production and instead be limited to testing and demos.
-
-4. Starting May 2025, this project and its dependencies are set to be updated once a month or as issues/PR's come in.
-
-## Testing
-
-Unit testing is handled by React Testing Library and Vitest while End-to-End (E2E) Testing is conducted by Playwright.
-
-If you'd like to run all tests, Unit and E2E alike, execute the following command:
-
-```
-pnpm run test
+```ts
+export const useAuthStore = create<AuthState>()(
+	persist(
+		(set) => ({
+			token: null,
+			email: null,
+			login: (token, email): void => {
+				set({ token, email });
+			},
+			setToken: (token): void => {
+				set({ token });
+			},
+			logout: (): void => {
+				set({ token: null, email: null });
+			},
+		}),
+		{ name: "avtoservice-auth" }
+	)
+);
 ```
 
-### Unit Testing
-
-When running unit test scripts, it is assumed that unit tests will be colocated with the source files. Take a look at the placeholder README file in `src/components` for [an example](src/components/README.md).
-
-If you'd like to execute unit tests specifically, the below command will execute vitest:
-
-```
-pnpm run test:unit
-```
-
-If instead you are interested in coverage reporting, run:
-
-```
-pnpm run test:unit:coverage
+```ts
+export const Route = createRootRoute({
+	beforeLoad: ({ location }) => {
+		if (!getToken() && location.pathname !== "/login") {
+			throw redirect({ to: "/login", search: { redirect: location.href } });
+		}
+	},
+	component: Layout,
+});
 ```
 
-All unit tests run in watch mode by default. If you'd like to disable watch mode, change the package.json test scripts with the following
+## Скриншоти
 
-before:
+### Вхід
 
-```
-"scripts": {
-  	"test:unit": "vitest src/",
-	"test:unit:coverage": "vitest --coverage src/"
-}
-```
+Спроба відкрити `/orders?status=В роботі` без входу перекидає на сторінку входу,
+адреса сторінки зберігається в параметрі `redirect`:
 
-After:
+![Перенаправлення на вхід](docs/screenshots/lab8/01_login_redirect.png)
 
-```
-"scripts": {
-  	"test:unit": "vitest run src/",
-	"test:unit:coverage": "vitest run --coverage src/"
-}
-```
+Порожня форма, помилки Zod:
 
-**Note**: Faker is included to provide mock data. See the [Important Note](#important-note) section for crucial details regarding this package. Specifically, point 3.
+![Помилки Zod на формі входу](docs/screenshots/lab8/02_login_zod_errors.png)
 
-### End-to-End (E2E) Testing
+Неправильний пароль, сервер повернув 404:
 
-Running E2E tests use a similar syntax to running unit tests:
+![Помилка входу](docs/screenshots/lab8/03_login_server_error.png)
 
-```
-pnpm run test:e2e
-```
+Після входу (у DevTools увімкнено затримку 2,5 с) видно індикатор завантаження:
 
-If you wish to see the reports, run:
+![Індикатор завантаження](docs/screenshots/lab8/04_orders_loading.png)
 
-```
-pnpm run test:e2e:report
-```
+Дані завантажились, фільтр «В роботі» узятий з адреси, з якої перекинуло на вхід:
 
-## Preparing for Deployment
+![Замовлення з фільтром](docs/screenshots/lab8/05_orders_filter_after_login.png)
 
-Instructions are provided for deploying both with and without Docker. Both options still require a platform to host the application.
+### Замовлення
 
-### Without Docker
+Усі замовлення із загальною сумою:
 
-Deploying is as easy as running
+![Усі замовлення](docs/screenshots/lab8/06_orders_all.png)
 
-```
-pnpm run build
-```
+Нове замовлення: дата в минулому, пробіг з літерами, коротка скарга, не вибрано авто:
 
-and pointing your web server to the generated `index.html` file found at `dist/index.html`
+![Помилки Zod на формі замовлення](docs/screenshots/lab8/07_order_new_zod_errors.png)
 
-### With Docker
+Заповнена форма і створене замовлення:
 
-A Dockerfile with an [NGINX](https://www.nginx.com) base image is also provided for quick and easy deployments. Simply execute the following commands:
+![Заповнена форма](docs/screenshots/lab8/08_order_new_filled.png)
 
-1. `pnpm run build`
-2. `docker build . -t <container_name>`
-   - Example: `docker build . -t todo-app`
-3. `docker run  -p <port_number>:80 <container_name>`
-   - Example: `docker run -p 8080:80 todo-app`
+![Створене замовлення](docs/screenshots/lab8/09_order_created.png)
 
-### Continuous Integration
+Кількість 0 у формі додавання послуги:
 
-Due to the vast array of tools, opinions, requirements and preferences a CI template is not included in this project.
+![Помилка кількості](docs/screenshots/lab8/10_add_service_zod_error.png)
 
-## Devtools
+Додано дві послуги з механіками, статус змінено на «Прийнято»:
 
-This project includes a set of Devtools. Some are additional package dependencies whereas others come built-in to the packages themselves.
+![Замовлення з роботами](docs/screenshots/lab8/11_order_services_saved.png)
 
-### Devtool dependencies:
+### Помилка валідації з сервера
 
-- [@tanstack/react-query-devtools](https://tanstack.com/query/v4/docs/react/devtools) - Dedicated dev tools to help visualize the inner workings of React Query
-- [@tanstack/router-devtools](https://tanstack.com/router/v1/docs/devtools) - Dedicated dev tools to help visualize the inner workings of TanStack Router
-- [@tanstack/react-table-devtools](https://www.npmjs.com/package/@tanstack/react-table-devtools) - Dedicated dev tools to help visualize the inner workings of TanStack Table
-- [@hookform/DevTools](https://react-hook-form.com/dev-tools) - React Hook Form Devtools to help debug forms with validation
+VIN проходить перевірку Zod, але такий автомобіль уже є в базі. Бекенд повернув 400 з
+`errorsValidation`, і повідомлення з'явилось під полем VIN:
 
-A set of utility components are provided in `src/components/utils/development-tools/`. These [wrapper components](https://tanstack.com/router/v1/docs/devtools#only-importing-and-using-devtools-in-developmentgit) check whether the application is running in development or production mode and render the component or null respectively. In other words, you can confidently use them during development without having to worry about them showing up for end users in production.
+![Помилка з сервера](docs/screenshots/lab8/12_car_server_validation.png)
 
-**TanStack Query Devtools** are ready to go out of the box. The development vs. production rendering mechanism is built into the devtools. If you do wish to [render the devtools in production](https://tanstack.com/query/latest/docs/react/devtools) you can freely do so by following the TanStack Query Devtools documentation. The devtools component can be found in `src/App.tsx`.
+### Інші сторінки
 
-When running the application in development mode you can find the TanStack Query Devtools icon in the bottom left corner of the page sporting the [React Query Logo](https://img.stackshare.io/service/25599/default_c6db7125f2c663e452ba211df91b2ced3bb7f0ff.png).
+![Клієнти](docs/screenshots/lab8/13_clients_list.png)
 
-**TanStack Router Devtools**, however, utilizes its respective utility component in this project. The initial setup has been taken care of but if you wish to modify or remove the component, have a look in `src/App.tsx`.
+![Автомобілі](docs/screenshots/lab8/14_cars_list.png)
 
-The TanStack Router Devtools icon can be found in the bottom right corner of the page denoted by the vertically stacked "TANSTACK ROUTER" logo.
+![Послуги](docs/screenshots/lab8/15_services_list.png)
 
-The above components, along with their imports, are commented out to start.
+![Працівники](docs/screenshots/lab8/16_employees_list.png)
 
-**TanStack Table Devtools** Documentation is, at the time of writing this, non-existent. Having said that, usage is similar to the other TanStack devtools. A utility component restricting the devtools to development builds has been provided. The difference in comparison to the other TanStack devtools is the lack of floating mode. Instead, the Devtools are rendered as a component within the actual TanStack Table you define. An additional caveat being that the DevTools component (built-in and provided utility alike) require a table prop from the `useReactTable()` hook. In other words, if you have multiple tables, each table must have its own Devtools component. Check the simplified code below.
+![Головна](docs/screenshots/lab8/17_home.png)
 
-```
-function Table(): FunctionComponent {
-  /* some code */
+### DevTools
 
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
+Вкладка Network, фільтр Fetch/XHR, запит списку з фільтром статусу:
 
-  return (
-    <>
-      {/* table code */}
-      <TanStackTableDevelopmentTools table={table} />
-    </>
-  )
-}
-```
+![Network](docs/screenshots/lab8/18_devtools_network.png)
 
-**React Hook Form DevTools** icon can be recognized in the top right corner of the page by the pink React Hook Form clipboard logo. A utility component has also provided. Like the TanStack Table Devtools component above, a prop must be passed from a specific hook. In this case, it is the control prop from the `useForm()` hook. Similar to TanStack Table, use of React Hook Form DevTools requires the component be added to each unique form. More information can be found in the [React Hook Form DevTools documentation](https://react-hook-form.com/dev-tools).
+Заголовок відповіді `token` з новим токеном (його бере інтерсептор):
 
-To reiterate, if you wish to restrict the Devtools to development builds use the provided components found at `src/components/utils/development-tools` instead of the built-in components from their respective modules.
+![Заголовок token](docs/screenshots/lab8/19_devtools_token_header.png)
 
-### Built-in Devtools:
+Заголовок запиту `Authorization`, який додає Axios:
 
-- Zustand
+![Заголовок Authorization](docs/screenshots/lab8/20_devtools_authorization.png)
 
-**Zustand** provides a built-in [devtools middleware](https://github.com/pmndrs/zustand#redux-devtools) for use with [Redux DevTools](https://github.com/reduxjs/redux-devtools#redux-devtools).
+Тіло відповіді (DTO з лабораторної № 6):
 
-## Installed Packages
+![Preview](docs/screenshots/lab8/21_devtools_preview.png)
 
-A simplified list can be found in the [Overview](#overview) section.
+Стан Zustand у Local Storage:
 
-### Base
+![Local Storage](docs/screenshots/lab8/22_devtools_localstorage_zustand.png)
 
-- [TypeScript](https://www.typescriptlang.org)
-- [Vite](https://vitejs.dev)
-- [React](https://react.dev)
+### Перевірки і тести
 
-### Routing
+![Lint, tsc, build](docs/screenshots/lab8/23_lint_typecheck_build.png)
 
-- [TanStack Router](https://tanstack.com/router/v1)
+![Vitest](docs/screenshots/lab8/24_vitest.png)
 
-### Linting & Formatting
+![Playwright](docs/screenshots/lab8/25_playwright_e2e.png)
 
-- [ESLint](https://eslint.org)
-  - [typescript-eslint](https://typescript-eslint.io)
-  - [eslint-config-prettier](https://github.com/prettier/eslint-config-prettier#readme)
-  - [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react#readme)
-  - [eslint-plugin-react-hooks](https://www.npmjs.com/package/eslint-plugin-react-hooks)
-  - [eslint-plugin-react-refresh](https://github.com/ArnaudBarre/eslint-plugin-react-refresh)
-  - [eslint-plugin-unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn#readme)
-  - [eslint-plugin-storybook](https://github.com/storybookjs/eslint-plugin-storybook#readme)
-- [Prettier](https://prettier.io)
+## Проблеми, які трапились
 
-### State Management
-
-- [TanStack Query (React Query)](https://tanstack.com/query/latest)
-- [Zustand](https://zustand-demo.pmnd.rs)
-
-### UI
-
-- [Tailwind CSS](https://tailwindcss.com)
-- [HeadlessUI](https://headlessui.com)
-- [heroicons](https://heroicons.com)
-- [TanStack Table](https://tanstack.com/table/v8)
-- [Storybook](https://storybook.js.org)
-
-### Forms
-
-- [React Hook Form](https://react-hook-form.com)
-- [Zod](https://zod.dev)
-
-### Data Visualization
-
-- [Nivo](https://nivo.rocks)
-  - [Line](https://nivo.rocks/line/)
-  - [Bar](https://nivo.rocks/bar/)
-  - [Pie](https://nivo.rocks/pie/)
-
-### Testing
-
-- [Vitest](https://vitest.dev)
-- [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
-- [Playwright](https://playwright.dev)
-
-### Development Tools
-
-- [TanStack Query Devtools](https://tanstack.com/query/latest/docs/react/devtools?from=reactQueryV3&original=https%3A%2F%2Ftanstack.com%2Fquery%2Fv3%2Fdocs%2Fdevtools)
-- [TanStack Router Devtools](https://tanstack.com/router/v1/docs/devtools)
-- [TanStack Table Devtools](https://www.npmjs.com/package/@tanstack/react-table-devtools)
-- [React Hook Form Devtools](https://react-hook-form.com/dev-tools)
-
-### Git
-
-- [Husky](https://github.com/typicode/husky#readme)
-- [Commitizen](https://github.com/commitizen/cz-cli#readme)
-- [Commitlint](https://github.com/conventional-changelog/commitlint#readme)
-
-### Other
-
-- [i18next-browser-languageDetector](https://github.com/i18next/i18next-browser-languageDetector)
-- [i18next](https://www.i18next.com/)
-- [react-i18next](https://react.i18next.com/)
-- [ts-reset](https://github.com/total-typescript/ts-reset#readme)
-- [Faker](https://fakerjs.dev/)
-- [Dayjs](https://day.js.org/en/)
+1. Правило `camelcase` з конфігурації ESLint бойлерплейта не пропускало поля з API
+   (`full_name`, `plate_number` і т.д.). Бекенд віддає snake_case, тому правило
+   налаштовано так: `["error", { properties: "never", ignoreDestructuring: true }]`.
+2. У формі редагування автомобіля `select` власника відкривався порожнім. Значення
+   за замовчуванням передавалось у форму раніше, ніж приходив список клієнтів, і
+   браузер не мав такого `option`. Тепер форма рендериться тільки після завантаження
+   списку, так само зроблено для приймальників у замовленні.
+3. Якщо оголошувати компонент сторінки прямо у файлі маршруту, ESLint видавав
+   `react-refresh/only-export-components` і `no-use-before-define`. Сторінки
+   перенесено в `features`, а параметри беруться через `useParams({ from: ... })`.
+4. Після першої версії входу параметр `redirect` губився. Виявилось, що `useEffect`
+   у `Layout` бачив порожній токен і ще раз переходив на `/login` без параметрів.
+   Додано перевірку, що ми вже на сторінці входу.
+5. Шаблонний тест Playwright відкривав playwright.dev, а браузери Playwright у мене не
+   завантажились (`npx playwright install` не пройшов через мережу). Тест замінено на
+   свої сценарії для локального застосунку, а в конфігурацію додано змінну
+   `CHROMIUM_PATH`, через яку можна вказати вже встановлений Chromium.
+6. У консолі є попередження, що `@tanstack/router-devtools` перейменовано на
+   `@tanstack/react-router-devtools`. Пробував замінити пакет, але нова версія
+   devtools потребує новішого `@tanstack/router-core`, і сторінка падала з помилкою
+   імпорту. Залишив пакет з бойлерплейта.
+7. Помилки бекенда англійською. Щоб у інтерфейсі було зрозуміло, інтерсептор додає
+   український текст за кодом відповіді («Такий запис уже існує», «Недостатньо прав
+   для цієї дії»), а текст сервера показується в дужках.
