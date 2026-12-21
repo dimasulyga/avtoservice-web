@@ -1,4 +1,5 @@
 import axios, { type AxiosError } from "axios";
+import { getToken, useAuthStore } from "../store/auth";
 
 type ValidationItem = Record<string, string>;
 
@@ -10,6 +11,14 @@ type ErrorBody = {
 };
 
 export type ApiResponse<T> = { message: string; data: T };
+
+const statusText: Record<number, string> = {
+	400: "Перевірте введені дані",
+	401: "Потрібно увійти в систему",
+	403: "Недостатньо прав для цієї дії",
+	404: "Запис не знайдено",
+	409: "Такий запис уже існує",
+};
 
 export class ApiError extends Error {
 	public status: number;
@@ -34,17 +43,27 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-	const token = import.meta.env.VITE_API_AUTH_TOKEN;
+	const token = getToken();
 	if (token) {
 		config.headers.Authorization = token;
 	}
 	return config;
 });
 
+// бекенд після кожного запиту з токеном повертає новий у заголовку token
 // усі помилки приводимо до ApiError з текстом і помилками полів
 api.interceptors.response.use(
-	(response) => response,
+	(response) => {
+		const newToken = response.headers["token"] as string | undefined;
+		if (newToken && useAuthStore.getState().token) {
+			useAuthStore.getState().setToken(newToken);
+		}
+		return response;
+	},
 	(error: AxiosError<ErrorBody>) => {
+		if (error.response?.status === 401 && useAuthStore.getState().token) {
+			useAuthStore.getState().logout();
+		}
 		if (!error.response) {
 			return Promise.reject(
 				new ApiError("Сервер недоступний. Перевірте, чи запущено API.", 0)
@@ -55,13 +74,11 @@ api.interceptors.response.use(
 		for (const item of body?.errorsValidation ?? []) {
 			Object.assign(fieldErrors, item);
 		}
-		const message =
-			body?.errors?.[0] ??
-			body?.errorMessage ??
-			`Помилка ${error.response.status}`;
-		return Promise.reject(
-			new ApiError(message, error.response.status, fieldErrors)
-		);
+		const { status } = error.response;
+		const serverText = body?.errors?.[0] ?? body?.errorMessage;
+		const text = statusText[status] ?? `Помилка ${status}`;
+		const message = serverText ? `${text} (${serverText})` : text;
+		return Promise.reject(new ApiError(message, status, fieldErrors));
 	}
 );
 
