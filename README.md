@@ -4,7 +4,7 @@
 (full-stack застосунок, частина 2: користувацький інтерфейс).
 Виконав студент групи ІПЗ-3.01 Сулига Дмитро.
 
-Фронтенд для [avtoservice-api](https://github.com/GITHUB_USER/avtoservice-api) з
+Фронтенд для [avtoservice-api](https://github.com/dimasulyga/avtoservice-api) з
 лабораторних № 5 і № 6. Через інтерфейс можна вести клієнтів, їхні автомобілі,
 прейскурант послуг, працівників і замовлення-наряди з переліком робіт.
 
@@ -357,7 +357,7 @@ VIN проходить перевірку Zod, але такий автомоб�
 передається аргументом `VITE_API_BASE_URL`. Workflow `.github/workflows/ci.yml` запускає
 лінтер, `tsc`, тести Vitest і збірку, а для тегів `v*` публікує образ у GitHub
 Container Registry. Запуск усього стеку описано в
-[avtoservice-deploy](https://github.com/GITHUB_USER/avtoservice-deploy).
+[avtoservice-deploy](https://github.com/dimasulyga/avtoservice-deploy).
 
 ## Проблеми, які трапились
 
